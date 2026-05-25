@@ -1,0 +1,49 @@
+/* style.css - tambahan di luar tailwind */
+@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,500;14..32,700&display=swap');
+
+* {
+    scroll-behavior: smooth;
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: #0f172a;
+}
+::-webkit-scrollbar-thumb {
+    background: #22d3ee;
+    border-radius: 10px;
+}
+
+.glass-panel {
+    transition: all 0.2s ease;
+}
+.glass-panel:hover {
+    border-color: rgba(0, 255, 255, 0.5);
+    box-shadow: 0 0 18px rgba(0, 200, 255, 0.2);
+}
+
+.btn-cyber:active {
+    transform: scale(0.98);
+}
+
+textarea, pre {
+    transition: all 0.1s;
+}
+
+.loading-spinner {
+    border: 2px solid rgba(0,255,255,0.2);
+    border-top: 2px solid cyan;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    animation: spin 0.8s linear infinite;
+    display: inline-block;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}

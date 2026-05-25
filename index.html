@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>CodeShield Studio | Obfuscate & Protect</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Tailwind CSS via CDN (ringan) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- highlight.js untuk syntax highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Custom overrides tailwind -->
+    <style>
+        /* custom tambahan untuk glassmorphism dan efek */
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0f1e, #03060c);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', monospace;
+        }
+        .glass-panel {
+            background: rgba(12, 20, 30, 0.55);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 255, 255, 0.25);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+        .neon-border {
+            border-image: none;
+            transition: all 0.2s ease;
+        }
+        .neon-border:focus-within {
+            box-shadow: 0 0 12px cyan;
+            border-color: cyan;
+        }
+        .btn-cyber {
+            background: linear-gradient(90deg, #00c6ff, #0072ff);
+            transition: transform 0.1s, filter 0.2s;
+        }
+        .btn-cyber:hover {
+            filter: brightness(1.1);
+            transform: scale(1.02);
+        }
+        pre code {
+            background: transparent;
+            font-size: 14px;
+        }
+        #codeOutput pre {
+            background: #0a0e1a;
+            border-radius: 1rem;
+            padding: 1rem;
+        }
+        .animate-pulse-glow {
+            animation: glowPulse 1.5s infinite;
+        }
+        @keyframes glowPulse {
+            0% { text-shadow: 0 0 0px cyan; }
+            50% { text-shadow: 0 0 8px cyan; }
+            100% { text-shadow: 0 0 0px cyan; }
+        }
+    </style>
+</head>
+<body class="text-gray-200">
+
+    <!-- particle background sederhana (canvas) -->
+    <canvas id="particlesCanvas" class="fixed top-0 left-0 w-full h-full -z-10"></canvas>
+
+    <div class="container mx-auto px-4 py-6 max-w-7xl">
+        <!-- Header -->
+        <div class="flex flex-wrap justify-between items-center mb-6">
+            <div>
+                <h1 class="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-blue-500">CodeShield <span class="text-white">Studio</span></h1>
+                <p class="text-sm text-cyan-300 mt-1">⚡ Obfuscate · Protect · Deobfuscate ⚡</p>
+            </div>
+            <div class="flex gap-3 mt-2 sm:mt-0">
+                <button id="themeToggle" class="glass-panel px-4 py-2 rounded-xl text-lg"><i class="fas fa-moon"></i> Mode</button>
+                <button id="clearHistoryBtn" class="glass-panel px-4 py-2 rounded-xl"><i class="fas fa-trash-alt"></i> History</button>
+            </div>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Input Panel -->
+            <div class="glass-panel rounded-2xl p-5 space-y-4">
+                <div class="flex justify-between items-center flex-wrap gap-2">
+                    <h2 class="text-xl font-semibold flex items-center gap-2"><i class="fas fa-code"></i> Source Code</h2>
+                    <div class="flex gap-2">
+                        <select id="langSelect" class="bg-black/50 border border-cyan-500 rounded-lg px-3 py-1 text-sm">
+                            <option value="auto">Auto Detect</option>
+                            <option value="javascript">JavaScript</option>
+                            <option value="python">Python</option>
+                            <option value="php">PHP</option>
+                            <option value="html">HTML</option>
+                            <option value="css">CSS</option>
+                            <option value="json">JSON</option>
+                            <option value="java">Java</option>
+                            <option value="cpp">C++</option>
+                            <option value="nodejs">Node.js</option>
+                        </select>
+                        <label class="bg-cyan-800/40 hover:bg-cyan-700/60 rounded-lg px-3 py-1 text-sm cursor-pointer">
+                            <i class="fas fa-upload"></i> Upload
+                            <input type="file" id="fileUpload" accept=".js,.py,.php,.html,.css,.json,.java,.cpp,.txt" class="hidden">
+                        </label>
+                    </div>
+                </div>
+                <div id="dropZone" class="border-2 border-dashed border-cyan-500/50 rounded-xl p-2 transition-all hover:border-cyan-400">
+                    <textarea id="codeInput" rows="12" class="w-full bg-black/40 border border-gray-700 rounded-xl p-3 font-mono text-sm focus:outline-none focus:ring-1 focus:ring-cyan-500" placeholder="Tulis atau tempel kode Anda disini..."></textarea>
+                </div>
+                <div class="flex flex-wrap gap-3 justify-between">
+                    <div class="flex gap-2">
+                        <button id="encryptBtn" class="btn-cyber px-5 py-2 rounded-xl font-bold"><i class="fas fa-lock"></i> Encrypt/Obfuscate</button>
+                        <button id="decryptBtn" class="bg-purple-700 hover:bg-purple-600 px-5 py-2 rounded-xl font-bold"><i class="fas fa-unlock-alt"></i> Decrypt/Deobfuscate</button>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="copyOutputBtn" class="glass-panel px-3 py-2 rounded-lg"><i class="fas fa-copy"></i> Copy</button>
+                        <button id="downloadOutputBtn" class="glass-panel px-3 py-2 rounded-lg"><i class="fas fa-download"></i> Download</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Output Panel -->
+            <div class="glass-panel rounded-2xl p-5 space-y-4">
+                <div class="flex justify-between">
+                    <h2 class="text-xl font-semibold"><i class="fas fa-shield-alt"></i> Hasil / Output</h2>
+                    <div class="text-xs text-cyan-300" id="statusIndicator">✅ Siap</div>
+                </div>
+                <div id="codeOutput" class="bg-black/30 rounded-xl overflow-auto max-h-[400px]">
+                    <pre><code id="highlightOutput" class="language-plaintext">Hasil akan tampil disini...</code></pre>
+                </div>
+                <div class="text-xs text-gray-400 flex justify-between">
+                    <span><i class="fas fa-tachometer-alt"></i> Real-time processing</span>
+                    <span id="charCount">0 karakter</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Terminal Style Console -->
+        <div class="mt-8 glass-panel rounded-2xl p-4">
+            <div class="flex gap-3 items-center border-b border-cyan-800 pb-2">
+                <i class="fas fa-terminal text-green-400"></i>
+                <span class="font-mono text-sm">Console Log</span>
+                <button id="clearConsole" class="ml-auto text-xs bg-gray-800 px-2 py-1 rounded">Clear</button>
+            </div>
+            <div id="consoleLog" class="h-32 overflow-y-auto font-mono text-xs p-2 space-y-1 text-gray-300">
+                <div>> CodeShield Studio siap.</div>
+                <div>> Drag & drop aktif. Multi-layer obfuscation ready.</div>
+            </div>
+        </div>
+
+        <!-- Notifikasi -->
+        <div id="notification" class="fixed bottom-5 right-5 glass-panel rounded-xl px-5 py-3 shadow-xl transition-all duration-300 translate-x-full opacity-0"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
